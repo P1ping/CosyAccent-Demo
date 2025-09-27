@@ -1,0 +1,2328 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta content="IE=edge" http-equiv="X-UA-Compatible">
+    <meta content="width=device-width, initial-scale=1" name="viewport">
+    <title>Accent Normalization Demo</title>
+    <link href="/CosyAccent-Demo/statics/bootstrap-5.2.3-dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/CosyAccent-Demo/statics/my.css" rel="stylesheet">
+  </head>
+  <body>
+    <div class="container">
+      <div class="row">
+        <div class="container pt-5 mt-5 shadow p-5 mb-5 bg-white rounded">
+          <h2 style="text-align: center">CosyAccent: Duration-Controllable Accent Normalization Using Source-Synthesis Training Data<br>
+            <small></small>
+          </h2><br>
+          <h3>Abstract</h3>
+          <p class="lead">
+            Accent normalization (AN) systems often struggle with unnatural outputs and undesired content distortion, stemming from both suboptimal training data and rigid duration modeling. In this paper, we propose a "source-synthesis" methodology for training data construction. By generating source L2 speech and using authentic native speech as the training target, our approach avoids learning from TTS artifacts and, crucially, requires no real L2 data in training. Alongside this data strategy, we introduce CosyAccent, a non-autoregressive model that resolves the trade-off between prosodic naturalness and duration control. CosyAccent implicitly models rhythm for flexibility yet offers explicit control over total output duration. Experiments show that, despite being trained without any real L2 speech, CosyAccent achieves significantly improved content preservation and superior naturalness compared to strong baselines trained on real-world data.
+            </p>
+          <p class="lead">You can download all audio files on this page by cloning this
+            <a href="https://github.com/P1ping/CosyAccent-Demo">github repository</a>.
+          </p>
+        </div>
+        <div class="container pt-5 mt-5 shadow p-5 mb-5 bg-white rounded">
+          <h3>Speech Samples for General Evaluation</h3>
+          <p class="lead">
+                In this panel, random samples from the testing set are presented.
+                </p>
+          <div class="table-responsive" style="overflow-x: scroll">
+            <table class="table table-sm">
+              <thead>
+                <tr>
+                  <th scope="col">Speaker</th>
+                  <th scope="col">BWC (Chinese)</th>
+                  <th scope="col">BWC (Chinese)</th>
+                  <th scope="col">LXC (Chinese)</th>
+                  <th scope="col">LXC (Chinese)</th>
+                  <th scope="col">NCC (Chinese)</th>
+                  <th scope="col">NCC (Chinese)</th>
+                  <th scope="col">TXHC (Chinese)</th>
+                  <th scope="col">TXHC (Chinese)</th>
+                  <th scope="col">ASI (Hindi)</th>
+                  <th scope="col">ASI (Hindi)</th>
+                  <th scope="col">RRBI (Hindi)</th>
+                  <th scope="col">RRBI (Hindi)</th>
+                  <th scope="col">SVBI (Hindi)</th>
+                  <th scope="col">SVBI (Hindi)</th>
+                  <th scope="col">TNI (Hindi)</th>
+                  <th scope="col">TNI (Hindi)</th>
+                  <th scope="col">ABA (Arabic)</th>
+                  <th scope="col">ABA (Arabic)</th>
+                  <th scope="col">SKA (Arabic)</th>
+                  <th scope="col">SKA (Arabic)</th>
+                  <th scope="col">YBAA (Arabic)</th>
+                  <th scope="col">YBAA (Arabic)</th>
+                  <th scope="col">ZHAA (Arabic)</th>
+                  <th scope="col">ZHAA (Arabic)</th>
+                  <th scope="col">HJK (Korean)</th>
+                  <th scope="col">HJK (Korean)</th>
+                  <th scope="col">HKK (Korean)</th>
+                  <th scope="col">HKK (Korean)</th>
+                  <th scope="col">YDCK (Korean)</th>
+                  <th scope="col">YDCK (Korean)</th>
+                  <th scope="col">YKWK (Korean)</th>
+                  <th scope="col">YKWK (Korean)</th>
+                  <th scope="col">EBVS (Spanish)</th>
+                  <th scope="col">EBVS (Spanish)</th>
+                  <th scope="col">ERMS (Spanish)</th>
+                  <th scope="col">ERMS (Spanish)</th>
+                  <th scope="col">MBMPS (Spanish)</th>
+                  <th scope="col">MBMPS (Spanish)</th>
+                  <th scope="col">NJS (Spanish)</th>
+                  <th scope="col">NJS (Spanish)</th>
+                  <th scope="col">HQTV (Vietnamese)</th>
+                  <th scope="col">HQTV (Vietnamese)</th>
+                  <th scope="col">PNV (Vietnamese)</th>
+                  <th scope="col">PNV (Vietnamese)</th>
+                  <th scope="col">BDL (American)</th>
+                  <th scope="col">BDL (American)</th>
+                  <th scope="col">CLB (American)</th>
+                  <th scope="col">CLB (American)</th>
+                  <th scope="col">RMS (American)</th>
+                  <th scope="col">RMS (American)</th>
+                  <th scope="col">SLT (American)</th>
+                  <th scope="col">SLT (American)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row" style="position: sticky; left: 0; z-index:10; opacity: 1.0; background-color: white;">Text</th>
+                  <td>
+                    <p>But Martin smiled a superior smile</p>
+                  </td>
+                  <td>
+                    <p>Without them he could not run his empire</p>
+                  </td>
+                  <td>
+                    <p>In her haste to get away she had forgotten these things</p>
+                  </td>
+                  <td>
+                    <p>From my earliest recollection my sleep was a period of terror</p>
+                  </td>
+                  <td>
+                    <p>A rising tide of fat had submerged them</p>
+                  </td>
+                  <td>
+                    <p>Miss Brodie's smile was slightly sarcastic</p>
+                  </td>
+                  <td>
+                    <p>But already he had composed himself</p>
+                  </td>
+                  <td>
+                    <p>He looked like one who had passed through an uncomfortable hour or two</p>
+                  </td>
+                  <td>
+                    <p>He moved away as quietly as he had come</p>
+                  </td>
+                  <td>
+                    <p>It occurred to me that there would have to be an accounting</p>
+                  </td>
+                  <td>
+                    <p>But he reconciled himself to it by an act of faith</p>
+                  </td>
+                  <td>
+                    <p>I had been born with no organic chemical predisposition toward alcohol</p>
+                  </td>
+                  <td>
+                    <p>I want to know how all this is possible</p>
+                  </td>
+                  <td>
+                    <p>They likewise are disinclined to being eaten</p>
+                  </td>
+                  <td>
+                    <p>He was smooth shaven and his hair and eyes were black</p>
+                  </td>
+                  <td>
+                    <p>There is not an iota of truth in it certainly not</p>
+                  </td>
+                  <td>
+                    <p>The girl faced him her eyes shining with sudden fear</p>
+                  </td>
+                  <td>
+                    <p>Lots of men take women buggy riding</p>
+                  </td>
+                  <td>
+                    <p>They are his tongue by which he makes his knowledge articulate</p>
+                  </td>
+                  <td>
+                    <p>His immaculate appearance was gone</p>
+                  </td>
+                  <td>
+                    <p>Do you know that you are shaking my confidence in you</p>
+                  </td>
+                  <td>
+                    <p>They will search for us between their camp and Churchill</p>
+                  </td>
+                  <td>
+                    <p>What an excited whispering and conferring took place</p>
+                  </td>
+                  <td>
+                    <p>That is the strange part of it</p>
+                  </td>
+                  <td>
+                    <p>The very thought of the effort to swim over was nauseating</p>
+                  </td>
+                  <td>
+                    <p>He caught himself with a jerk</p>
+                  </td>
+                  <td>
+                    <p>When I can't see beauty in woman I want to die</p>
+                  </td>
+                  <td>
+                    <p>They edged nearer and stood shoulder to shoulder facing their world</p>
+                  </td>
+                  <td>
+                    <p>I was brought up the way most girls in Hawaii are brought up</p>
+                  </td>
+                  <td>
+                    <p>One by one the boys were captured</p>
+                  </td>
+                  <td>
+                    <p>Obviously it was a disease that could be contracted by contact</p>
+                  </td>
+                  <td>
+                    <p>Your father's fifth command he nodded</p>
+                  </td>
+                  <td>
+                    <p>He was sure now of but few things</p>
+                  </td>
+                  <td>
+                    <p>Now you understand</p>
+                  </td>
+                  <td>
+                    <p>The land exchanged its austere robes for the garb of a smiling wanton</p>
+                  </td>
+                  <td>
+                    <p>Philip knew that she was not an Indian</p>
+                  </td>
+                  <td>
+                    <p>All an appearance can know is mirage</p>
+                  </td>
+                  <td>
+                    <p>Fresh meat they failed to obtain</p>
+                  </td>
+                  <td>
+                    <p>All operations have been carried on from Montreal and Toronto</p>
+                  </td>
+                  <td>
+                    <p>I just do appreciate it without being able to express my feelings</p>
+                  </td>
+                  <td>
+                    <p>Now go ahead and tell me in a straightforward way what has happened</p>
+                  </td>
+                  <td>
+                    <p>But how are you going to do it</p>
+                  </td>
+                  <td>
+                    <p>But there came no promise from the bow of the canoe</p>
+                  </td>
+                  <td>
+                    <p>Down there the earth was already swelling with life</p>
+                  </td>
+                  <td>
+                    <p>Philip bent low over Pierre.</p>
+                  </td>
+                  <td>
+                    <p>It lived in perpetual apprehension of that quarter of the compass.</p>
+                  </td>
+                  <td>
+                    <p>A bush chief had died a natural death.</p>
+                  </td>
+                  <td>
+                    <p>Besides, had he not whipped the big owl in the forest.</p>
+                  </td>
+                  <td>
+                    <p>The other felt a sudden wave of irritation rush through him.</p>
+                  </td>
+                  <td>
+                    <p>Mab, she said.</p>
+                  </td>
+                  <td>
+                    <p>Suddenly his fingers closed tightly over the handkerchief.</p>
+                  </td>
+                  <td>
+                    <p>He heard a sound which brought him quickly into consciousness of day.</p>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row" style="white-space: nowrap; position: sticky; left: 0; z-index:10; opacity: 1.0; background-color: white;">Source</th>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/BWC_arctic_a0436.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/BWC_arctic_a0521.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/LXC_arctic_b0038.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/LXC_arctic_a0300.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/NCC_arctic_a0396.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/NCC_arctic_b0299.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/TXHC_arctic_b0515.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/TXHC_arctic_b0048.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/ASI_arctic_a0045.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/ASI_arctic_a0026.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/RRBI_arctic_a0391.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/RRBI_arctic_a0543.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/SVBI_arctic_b0353.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/SVBI_arctic_b0223.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/TNI_arctic_a0154.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/TNI_arctic_a0367.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/ABA_arctic_a0046.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/ABA_arctic_b0344.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/SKA_arctic_a0463.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/SKA_arctic_a0059.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/YBAA_arctic_a0109.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/YBAA_arctic_b0087.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/ZHAA_arctic_b0490.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/ZHAA_arctic_b0154.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/HJK_arctic_b0238.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/HJK_arctic_b0032.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/HKK_arctic_b0004.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/HKK_arctic_b0140.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/YDCK_arctic_a0225.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/YDCK_arctic_a0290.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/YKWK_arctic_a0424.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/YKWK_arctic_b0419.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/EBVS_arctic_b0107.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/EBVS_arctic_b0025.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/ERMS_arctic_b0439.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/ERMS_arctic_b0037.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/MBMPS_arctic_a0551.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/MBMPS_arctic_a0354.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/NJS_arctic_b0029.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/NJS_arctic_a0368.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/HQTV_arctic_a0268.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/HQTV_arctic_b0343.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/PNV_arctic_a0103.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/PNV_arctic_a0175.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/BDL_arctic_b0128.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/BDL_arctic_a0312.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/CLB_arctic_b0383.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/CLB_arctic_b0145.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/RMS_arctic_a0216.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/RMS_arctic_a0389.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/SLT_arctic_a0053.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/SLT_arctic_b0095.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row" style="white-space: nowrap; position: sticky; left: 0; z-index:10; opacity: 1.0; background-color: white;">FramAN</th>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/BWC_arctic_a0436.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/BWC_arctic_a0521.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/LXC_arctic_b0038.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/LXC_arctic_a0300.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/NCC_arctic_a0396.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/NCC_arctic_b0299.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/TXHC_arctic_b0515.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/TXHC_arctic_b0048.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/ASI_arctic_a0045.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/ASI_arctic_a0026.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/RRBI_arctic_a0391.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/RRBI_arctic_a0543.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/SVBI_arctic_b0353.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/SVBI_arctic_b0223.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/TNI_arctic_a0154.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/TNI_arctic_a0367.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/ABA_arctic_a0046.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/ABA_arctic_b0344.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/SKA_arctic_a0463.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/SKA_arctic_a0059.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/YBAA_arctic_a0109.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/YBAA_arctic_b0087.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/ZHAA_arctic_b0490.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/ZHAA_arctic_b0154.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/HJK_arctic_b0238.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/HJK_arctic_b0032.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/HKK_arctic_b0004.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/HKK_arctic_b0140.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/YDCK_arctic_a0225.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/YDCK_arctic_a0290.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/YKWK_arctic_a0424.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/YKWK_arctic_b0419.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/EBVS_arctic_b0107.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/EBVS_arctic_b0025.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/ERMS_arctic_b0439.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/ERMS_arctic_b0037.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/MBMPS_arctic_a0551.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/MBMPS_arctic_a0354.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/NJS_arctic_b0029.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/NJS_arctic_a0368.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/HQTV_arctic_a0268.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/HQTV_arctic_b0343.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/PNV_arctic_a0103.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/PNV_arctic_a0175.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/BDL_arctic_b0128.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/BDL_arctic_a0312.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/CLB_arctic_b0383.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/CLB_arctic_b0145.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/RMS_arctic_a0216.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/RMS_arctic_a0389.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/SLT_arctic_a0053.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/SLT_arctic_b0095.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row" style="white-space: nowrap; position: sticky; left: 0; z-index:10; opacity: 1.0; background-color: white;">TokAN-1</th>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/BWC_arctic_a0436.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/BWC_arctic_a0521.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/LXC_arctic_b0038.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/LXC_arctic_a0300.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/NCC_arctic_a0396.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/NCC_arctic_b0299.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/TXHC_arctic_b0515.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/TXHC_arctic_b0048.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/ASI_arctic_a0045.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/ASI_arctic_a0026.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/RRBI_arctic_a0391.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/RRBI_arctic_a0543.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/SVBI_arctic_b0353.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/SVBI_arctic_b0223.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/TNI_arctic_a0154.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/TNI_arctic_a0367.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/ABA_arctic_a0046.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/ABA_arctic_b0344.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/SKA_arctic_a0463.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/SKA_arctic_a0059.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/YBAA_arctic_a0109.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/YBAA_arctic_b0087.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/ZHAA_arctic_b0490.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/ZHAA_arctic_b0154.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/HJK_arctic_b0238.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/HJK_arctic_b0032.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/HKK_arctic_b0004.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/HKK_arctic_b0140.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/YDCK_arctic_a0225.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/YDCK_arctic_a0290.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/YKWK_arctic_a0424.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/YKWK_arctic_b0419.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/EBVS_arctic_b0107.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/EBVS_arctic_b0025.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/ERMS_arctic_b0439.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/ERMS_arctic_b0037.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/MBMPS_arctic_a0551.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/MBMPS_arctic_a0354.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/NJS_arctic_b0029.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/NJS_arctic_a0368.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/HQTV_arctic_a0268.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/HQTV_arctic_b0343.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/PNV_arctic_a0103.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/PNV_arctic_a0175.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/BDL_arctic_b0128.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/BDL_arctic_a0312.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/CLB_arctic_b0383.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/CLB_arctic_b0145.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/RMS_arctic_a0216.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/RMS_arctic_a0389.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/SLT_arctic_a0053.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/SLT_arctic_b0095.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row" style="white-space: nowrap; position: sticky; left: 0; z-index:10; opacity: 1.0; background-color: white;">TokAN-2</th>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/BWC_arctic_a0436.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/BWC_arctic_a0521.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/LXC_arctic_b0038.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/LXC_arctic_a0300.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/NCC_arctic_a0396.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/NCC_arctic_b0299.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/TXHC_arctic_b0515.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/TXHC_arctic_b0048.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/ASI_arctic_a0045.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/ASI_arctic_a0026.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/RRBI_arctic_a0391.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/RRBI_arctic_a0543.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/SVBI_arctic_b0353.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/SVBI_arctic_b0223.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/TNI_arctic_a0154.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/TNI_arctic_a0367.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/ABA_arctic_a0046.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/ABA_arctic_b0344.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/SKA_arctic_a0463.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/SKA_arctic_a0059.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/YBAA_arctic_a0109.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/YBAA_arctic_b0087.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/ZHAA_arctic_b0490.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/ZHAA_arctic_b0154.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/HJK_arctic_b0238.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/HJK_arctic_b0032.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/HKK_arctic_b0004.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/HKK_arctic_b0140.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/YDCK_arctic_a0225.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/YDCK_arctic_a0290.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/YKWK_arctic_a0424.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/YKWK_arctic_b0419.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/EBVS_arctic_b0107.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/EBVS_arctic_b0025.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/ERMS_arctic_b0439.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/ERMS_arctic_b0037.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/MBMPS_arctic_a0551.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/MBMPS_arctic_a0354.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/NJS_arctic_b0029.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/NJS_arctic_a0368.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/HQTV_arctic_a0268.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/HQTV_arctic_b0343.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/PNV_arctic_a0103.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/PNV_arctic_a0175.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/BDL_arctic_b0128.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/BDL_arctic_a0312.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/CLB_arctic_b0383.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/CLB_arctic_b0145.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/RMS_arctic_a0216.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/RMS_arctic_a0389.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/SLT_arctic_a0053.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/SLT_arctic_b0095.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row" style="white-space: nowrap; position: sticky; left: 0; z-index:10; opacity: 1.0; background-color: white;">CosyAccent-1</th>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/BWC_arctic_a0436.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/BWC_arctic_a0521.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/LXC_arctic_b0038.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/LXC_arctic_a0300.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/NCC_arctic_a0396.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/NCC_arctic_b0299.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/TXHC_arctic_b0515.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/TXHC_arctic_b0048.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/ASI_arctic_a0045.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/ASI_arctic_a0026.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/RRBI_arctic_a0391.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/RRBI_arctic_a0543.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/SVBI_arctic_b0353.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/SVBI_arctic_b0223.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/TNI_arctic_a0154.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/TNI_arctic_a0367.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/ABA_arctic_a0046.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/ABA_arctic_b0344.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/SKA_arctic_a0463.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/SKA_arctic_a0059.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/YBAA_arctic_a0109.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/YBAA_arctic_b0087.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/ZHAA_arctic_b0490.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/ZHAA_arctic_b0154.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/HJK_arctic_b0238.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/HJK_arctic_b0032.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/HKK_arctic_b0004.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/HKK_arctic_b0140.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/YDCK_arctic_a0225.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/YDCK_arctic_a0290.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/YKWK_arctic_a0424.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/YKWK_arctic_b0419.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/EBVS_arctic_b0107.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/EBVS_arctic_b0025.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/ERMS_arctic_b0439.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/ERMS_arctic_b0037.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/MBMPS_arctic_a0551.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/MBMPS_arctic_a0354.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/NJS_arctic_b0029.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/NJS_arctic_a0368.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/HQTV_arctic_a0268.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/HQTV_arctic_b0343.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/PNV_arctic_a0103.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/PNV_arctic_a0175.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/BDL_arctic_b0128.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/BDL_arctic_a0312.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/CLB_arctic_b0383.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/CLB_arctic_b0145.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/RMS_arctic_a0216.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/RMS_arctic_a0389.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/SLT_arctic_a0053.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/SLT_arctic_b0095.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row" style="white-space: nowrap; position: sticky; left: 0; z-index:10; opacity: 1.0; background-color: white;">CosyAccent-2</th>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/BWC_arctic_a0436.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/BWC_arctic_a0521.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/LXC_arctic_b0038.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/LXC_arctic_a0300.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/NCC_arctic_a0396.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/NCC_arctic_b0299.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/TXHC_arctic_b0515.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/TXHC_arctic_b0048.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/ASI_arctic_a0045.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/ASI_arctic_a0026.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/RRBI_arctic_a0391.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/RRBI_arctic_a0543.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/SVBI_arctic_b0353.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/SVBI_arctic_b0223.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/TNI_arctic_a0154.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/TNI_arctic_a0367.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/ABA_arctic_a0046.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/ABA_arctic_b0344.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/SKA_arctic_a0463.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/SKA_arctic_a0059.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/YBAA_arctic_a0109.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/YBAA_arctic_b0087.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/ZHAA_arctic_b0490.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/ZHAA_arctic_b0154.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/HJK_arctic_b0238.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/HJK_arctic_b0032.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/HKK_arctic_b0004.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/HKK_arctic_b0140.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/YDCK_arctic_a0225.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/YDCK_arctic_a0290.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/YKWK_arctic_a0424.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/YKWK_arctic_b0419.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/EBVS_arctic_b0107.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/EBVS_arctic_b0025.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/ERMS_arctic_b0439.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/ERMS_arctic_b0037.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/MBMPS_arctic_a0551.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/MBMPS_arctic_a0354.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/NJS_arctic_b0029.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/NJS_arctic_a0368.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/HQTV_arctic_a0268.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/HQTV_arctic_b0343.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/PNV_arctic_a0103.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/PNV_arctic_a0175.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/BDL_arctic_b0128.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/BDL_arctic_a0312.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/CLB_arctic_b0383.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/CLB_arctic_b0145.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/RMS_arctic_a0216.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/RMS_arctic_a0389.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/SLT_arctic_a0053.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/SLT_arctic_b0095.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="lead">* please scroll horizontally to explore additional columns in the table.</p>
+        </div>
+        <div class="container pt-5 mt-5 shadow p-5 mb-5 bg-white rounded">
+          <h3>Speech Samples with Total Duration Control -- Long Cases</h3>
+          <p class="lead">
+                In this panel, the testing samples are relatively long compared to the text, likely due to disfluencies.
+                </p>
+          <div class="table-responsive" style="overflow-x: scroll">
+            <table class="table table-sm">
+              <thead>
+                <tr>
+                  <th scope="col">Speaker</th>
+                  <th scope="col">BWC (Chinese)</th>
+                  <th scope="col">LXC (Chinese)</th>
+                  <th scope="col">NCC (Chinese)</th>
+                  <th scope="col">TXHC (Chinese)</th>
+                  <th scope="col">ABA (Arabic)</th>
+                  <th scope="col">YBAA (Arabic)</th>
+                  <th scope="col">ZHAA (Arabic)</th>
+                  <th scope="col">YDCK (Korean)</th>
+                  <th scope="col">YKWK (Korean)</th>
+                  <th scope="col">EBVS (Spanish)</th>
+                  <th scope="col">MBMPS (Spanish)</th>
+                  <th scope="col">NJS (Spanish)</th>
+                  <th scope="col">PNV (Vietnamese)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row" style="position: sticky; left: 0; z-index:10; opacity: 1.0; background-color: white;">Text</th>
+                  <td>
+                    <p>It occurred to me that there would have to be an accounting</p>
+                  </td>
+                  <td>
+                    <p>His immaculate appearance was gone</p>
+                  </td>
+                  <td>
+                    <p>His immaculate appearance was gone</p>
+                  </td>
+                  <td>
+                    <p>The land exchanged its austere robes for the garb of a smiling wanton</p>
+                  </td>
+                  <td>
+                    <p>He was sure now of but few things</p>
+                  </td>
+                  <td>
+                    <p>They will search for us between their camp and Churchill</p>
+                  </td>
+                  <td>
+                    <p>There is not an iota of truth in it certainly not</p>
+                  </td>
+                  <td>
+                    <p>I never allow what can't be changed to annoy me</p>
+                  </td>
+                  <td>
+                    <p>He was sure now of but few things</p>
+                  </td>
+                  <td>
+                    <p>In her haste to get away she had forgotten these things</p>
+                  </td>
+                  <td>
+                    <p>The steward has just tendered me a respectful bit of advice</p>
+                  </td>
+                  <td>
+                    <p>He was sure now of but few things</p>
+                  </td>
+                  <td>
+                    <p>He was sure now of but few things</p>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row" style="white-space: nowrap; position: sticky; left: 0; z-index:10; opacity: 1.0; background-color: white;">Source</th>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/BWC_arctic_a0026.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/LXC_arctic_a0059.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/NCC_arctic_a0059.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/TXHC_arctic_b0439.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/ABA_arctic_b0107.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/YBAA_arctic_b0087.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/ZHAA_arctic_a0367.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/YDCK_arctic_a0233.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/YKWK_arctic_b0107.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/EBVS_arctic_b0038.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/MBMPS_arctic_b0434.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/NJS_arctic_b0107.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/source/PNV_arctic_b0107.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row" style="white-space: nowrap; position: sticky; left: 0; z-index:10; opacity: 1.0; background-color: white;">FramAN</th>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/BWC_arctic_a0026.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/LXC_arctic_a0059.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/NCC_arctic_a0059.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/TXHC_arctic_b0439.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/ABA_arctic_b0107.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/YBAA_arctic_b0087.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/ZHAA_arctic_a0367.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/YDCK_arctic_a0233.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/YKWK_arctic_b0107.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/EBVS_arctic_b0038.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/MBMPS_arctic_b0434.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/NJS_arctic_b0107.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/frame2frame/PNV_arctic_b0107.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row" style="white-space: nowrap; position: sticky; left: 0; z-index:10; opacity: 1.0; background-color: white;">TokAN-1</th>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/BWC_arctic_a0026.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/LXC_arctic_a0059.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/NCC_arctic_a0059.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/TXHC_arctic_b0439.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/ABA_arctic_b0107.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/YBAA_arctic_b0087.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/ZHAA_arctic_a0367.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/YDCK_arctic_a0233.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/YKWK_arctic_b0107.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/EBVS_arctic_b0038.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/MBMPS_arctic_b0434.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/NJS_arctic_b0107.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan/PNV_arctic_b0107.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row" style="white-space: nowrap; position: sticky; left: 0; z-index:10; opacity: 1.0; background-color: white;">TokAN-2</th>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/BWC_arctic_a0026.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/LXC_arctic_a0059.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/NCC_arctic_a0059.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/TXHC_arctic_b0439.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/ABA_arctic_b0107.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/YBAA_arctic_b0087.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/ZHAA_arctic_a0367.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/YDCK_arctic_a0233.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/YKWK_arctic_b0107.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/EBVS_arctic_b0038.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/MBMPS_arctic_b0434.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/NJS_arctic_b0107.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/tokan_control/PNV_arctic_b0107.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row" style="white-space: nowrap; position: sticky; left: 0; z-index:10; opacity: 1.0; background-color: white;">CosyAccent-1</th>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/BWC_arctic_a0026.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/LXC_arctic_a0059.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/NCC_arctic_a0059.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/TXHC_arctic_b0439.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/ABA_arctic_b0107.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/YBAA_arctic_b0087.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/ZHAA_arctic_a0367.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/YDCK_arctic_a0233.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/YKWK_arctic_b0107.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/EBVS_arctic_b0038.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/MBMPS_arctic_b0434.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/NJS_arctic_b0107.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_pred/PNV_arctic_b0107.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row" style="white-space: nowrap; position: sticky; left: 0; z-index:10; opacity: 1.0; background-color: white;">CosyAccent-2</th>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/BWC_arctic_a0026.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/LXC_arctic_a0059.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/NCC_arctic_a0059.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/TXHC_arctic_b0439.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/ABA_arctic_b0107.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/YBAA_arctic_b0087.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/ZHAA_arctic_a0367.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/YDCK_arctic_a0233.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/YKWK_arctic_b0107.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/EBVS_arctic_b0038.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/MBMPS_arctic_b0434.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/NJS_arctic_b0107.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                  <td>
+                    <audio controls="" preload="none" style="width: 240px">
+                      <source src="./samples/cosyaccent_control/PNV_arctic_b0107.wav" type="audio/wav">
+                    </audio>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="lead">* please scroll horizontally to explore additional columns in the table.</p>
+        </div>
+      </div>
+    </div>
+  
+    <script src="/statics/jquery/jquery-3.7.1.slim.min.js"></script>
+    <script src="/statics/bootstrap-5.2.3-dist/bootstrap.min.js"></script>
+  </body>
+  <script> $(function(){
+        $("audio").on("play", function() {
+            $("audio").not(this).each(function(index, audio) {
+                audio.pause();
+                audio.currentTime = 0;
+            });
+        });
+    }); </script>
+</html>
